@@ -284,28 +284,6 @@ components:
         DRIVER_REAR: "Vehicle.Cabin.Light.AmbientLight.Row2.DriverSide"
         PASSENGER_REAR: "Vehicle.Cabin.Light.AmbientLight.Row2.PassengerSide"
 
-    LightingSegment:
-      type: object
-      required: [segment_id, status, color, background_color, intensity_pct]
-      additionalProperties: false
-      description: Each segment has a status, intensity, color, and background color.
-      properties:
-        segment_id:
-          type: string
-        status:
-          $ref: "#/components/schemas/LightingStatus"
-        intensity_pct:
-          type: number
-          minimum: 0.0
-          maximum: 100.0
-          description: Segment intensity from 0.0 (off) to 100.0 (full brightness)
-          x-unit: percent
-          x-range: [0.0, 100.0]
-        color:
-          $ref: "#/components/schemas/LightColor"
-        background_color:
-          $ref: "#/components/schemas/LightColorBackground"
-
     LightingCapabilities:
       type: array
       items:
@@ -332,12 +310,6 @@ components:
             supported, and null means the background color cannot be set.
           items:
             $ref: "#/components/schemas/LightColorBackground"
-
-    LightingZoneSegments:
-      type: array
-      minItems: 1
-      items:
-        $ref: "#/components/schemas/LightingSegment"
 
     LightColor:
       type: string
