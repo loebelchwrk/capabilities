@@ -13,16 +13,16 @@ VSS projection checked against the pinned standard.
 
 ## 1. Capability metadata
 
-| Attribute | Value | Convention |
-|---|---|---|
-| **Identity (`id`)** | `urn:capability:body:setInteriorLight` | Stable URI format |
-| **Name** | `setInteriorLight` (slug: `set_interior_light`) | `verbNoun` standard |
-| **Display name** | "Interior Lighting Control" | Catalog display |
-| **Owning system** | `urn:system:body:interiorLighting` (*Interior Lighting System*) | System of interest |
-| **Domain** | `body` | Layer taxonomy |
-| **API version** | `1.0.0` | Independent versioning per capability |
-| **ASIL tier** | `QM` (comfort lighting, no safety interlock) | Safety classification |
-| **State topic** | `LIGHTING_STATE` (`lighting_state`) | Single publisher per topic |
+| Attribute           | Value                                                           | Convention                            |
+| ------------------- | --------------------------------------------------------------- | ------------------------------------- |
+| **Identity (`id`)** | `urn:capability:body:setInteriorLight`                          | Stable URI format                     |
+| **Name**            | `setInteriorLight` (slug: `set_interior_light`)                 | `verbNoun` standard                   |
+| **Display name**    | "Interior Lighting Control"                                     | Catalog display                       |
+| **Owning system**   | `urn:system:body:interiorLighting` (_Interior Lighting System_) | System of interest                    |
+| **Domain**          | `body`                                                          | Layer taxonomy                        |
+| **API version**     | `1.0.0`                                                         | Independent versioning per capability |
+| **ASIL tier**       | `QM` (comfort lighting, no safety interlock)                    | Safety classification                 |
+| **State topic**     | `LIGHTING_STATE` (`lighting_state`)                             | Single publisher per topic            |
 
 ---
 
@@ -45,23 +45,23 @@ VSS projection checked against the pinned standard.
 
 `moveWindow` → `setInteriorLight` at a glance:
 
-| `moveWindow` | `setInteriorLight` |
-|---|---|
-| `target_pct` (0 closed … 100 open) | `intensity_pct` (0 off … 100 full) + `color` |
-| `WindowStatus` `STATIONARY` / `MOVING` / `PINCHED` | `LightingStatus` `ON` / `OFF` |
-| `PINCH_DETECTED`, `THERMAL_PROTECTION` | `INVALID_COLOR`, `ACTUATOR_FAULT` |
-| Undervoltage below 12.0 V | Undervoltage below 11.0 V; allowed in `ACC` as well as `ON` |
-| `WindowActuatorPort` | `LightingActuatorPort` |
+| `moveWindow`                                       | `setInteriorLight`                                          |
+| -------------------------------------------------- | ----------------------------------------------------------- |
+| `target_pct` (0 closed … 100 open)                 | `intensity_pct` (0 off … 100 full) + `color`                |
+| `WindowStatus` `STATIONARY` / `MOVING` / `PINCHED` | `LightingStatus` `ON` / `OFF`                               |
+| `PINCH_DETECTED`, `THERMAL_PROTECTION`             | `INVALID_COLOR`, `ACTUATOR_FAULT`                           |
+| Undervoltage below 12.0 V                          | Undervoltage below 11.0 V; allowed in `ACC` as well as `ON` |
+| `WindowActuatorPort`                               | `LightingActuatorPort`                                      |
 
 ### 2.2 HTTP routes (runnable example)
 
-| Route | Operation |
-|---|---|
-| `POST /vehicle/lighting/set` | `setInteriorLight`. `200` executed or vehicle-inhibited, `409` lost arbitration, `422` bad intensity/color, `400` malformed |
-| `POST /vehicle/lighting/can-execute` | `canExecuteInteriorLight` |
-| `POST /vehicle/lighting/release` | `releaseInteriorLight` |
-| `GET /vehicle/lighting/state?zone=…` | `getInteriorLightState` |
-| `GET /vehicle/lighting/catalog` | The capability descriptor |
+| Route                                | Operation                                                                                                                   |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `POST /vehicle/lighting/set`         | `setInteriorLight`. `200` executed or vehicle-inhibited, `409` lost arbitration, `422` bad intensity/color, `400` malformed |
+| `POST /vehicle/lighting/can-execute` | `canExecuteInteriorLight`                                                                                                   |
+| `POST /vehicle/lighting/release`     | `releaseInteriorLight`                                                                                                      |
+| `GET /vehicle/lighting/state?zone=…` | `getInteriorLightState`                                                                                                     |
+| `GET /vehicle/lighting/catalog`      | The capability descriptor                                                                                                   |
 
 ```bash
 curl -s -X POST http://127.0.0.1:8770/vehicle/lighting/set \
@@ -95,11 +95,11 @@ milliseconds, so the binding has no plant model.
 The zones map to `Vehicle.Cabin.Light.AmbientLight.Row{1,2}.{DriverSide,PassengerSide}`
 (VSS 6.1), projected in VDM as `AmbientLight` with `AmbientLight_InstanceTag`.
 
-| Signal id | VSS leaf | Role | VDM field |
-|---|---|---|---|
-| `lighting.is_on` | `IsLightOn` (boolean) | command | `AmbientLight.isLightOn` |
-| `lighting.intensity` | `Intensity` (uint8, percent, 1–100) | state | `AmbientLight.intensity` |
-| `lighting.color` | `Color` (string, `#RRGGBB`) | state | `AmbientLight.color` |
+| Signal id            | VSS leaf                            | Role    | VDM field                |
+| -------------------- | ----------------------------------- | ------- | ------------------------ |
+| `lighting.is_on`     | `IsLightOn` (boolean)               | command | `AmbientLight.isLightOn` |
+| `lighting.intensity` | `Intensity` (uint8, percent, 1–100) | state   | `AmbientLight.intensity` |
+| `lighting.color`     | `Color` (string, `#RRGGBB`)         | state   | `AmbientLight.color`     |
 
 **Why the API intensity is split.** VSS `Intensity` has range 1–100 and no "off"
 value. The API uses one `intensity_pct` where 0 means off. The projector
@@ -112,12 +112,12 @@ when it was commanded, because the zones may hold different colors.
 
 ## 4. Requirements and verification links
 
-| Requirement ID | Statement | Governed element | Verification case |
-|---|---|---|---|
-| `REQ-LIT-001` | The light shall be set to the commanded intensity (0–100%) and color; 0% shall switch it off. | `setInteriorLight` operation | `test_set_interior_light_via_northbound_api`, `test_zero_intensity_switches_the_light_off` |
-| `REQ-LIT-002` | Commands shall be inhibited if power is OFF, an OTA update is in progress, or voltage < 11.0 V. | Precondition and safety phases | `test_lighting_precondition_inhibits_when_power_off`, `test_lighting_inhibits_on_undervoltage` |
-| `REQ-LIT-003` | Intensity outside 0–100% or a color that is not `#RRGGBB` shall be refused without commanding the actuator. | Safety phase | `test_lighting_safety_case_refuses_bad_input` |
-| `REQ-LIT-004` | State shall be published in VSS terms, quantized to the pinned datatypes. | VSS projection | `test_lighting_vss_endpoint_reports_the_set_zone` |
+| Requirement ID | Statement                                                                                                   | Governed element               | Verification case                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `REQ-LIT-001`  | The light shall be set to the commanded intensity (0–100%) and color; 0% shall switch it off.               | `setInteriorLight` operation   | `test_set_interior_light_via_northbound_api`, `test_zero_intensity_switches_the_light_off`     |
+| `REQ-LIT-002`  | Commands shall be inhibited if power is OFF, an OTA update is in progress, or voltage < 11.0 V.             | Precondition and safety phases | `test_lighting_precondition_inhibits_when_power_off`, `test_lighting_inhibits_on_undervoltage` |
+| `REQ-LIT-003`  | Intensity outside 0–100% or a color that is not `#RRGGBB` shall be refused without commanding the actuator. | Safety phase                   | `test_lighting_safety_case_refuses_bad_input`                                                  |
+| `REQ-LIT-004`  | State shall be published in VSS terms, quantized to the pinned datatypes.                                   | VSS projection                 | `test_lighting_vss_endpoint_reports_the_set_zone`                                              |
 
 `capability-check` verifies that every test named here exists. The tests live in
 [`tests/test_lighting_example.py`](../../tests/test_lighting_example.py).
